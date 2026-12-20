@@ -1,0 +1,73 @@
+{
+  "target": "kubernetes",
+  "rules_as_of": "2026-12-20",
+  "provider_docs": "https://kubernetes.io/docs/concepts/architecture/",
+  "rules": [
+    {
+      "id": "DB_EXTERNAL_REQUIRED",
+      "field": "database.mode",
+      "op": "eq",
+      "expected": "external_managed",
+      "severity": "blocker",
+      "risk_points": 35,
+      "message": "Production Kubernetes clusters should pair stateless control-plane pods with external HA PostgreSQL.",
+      "remediation": "Connect control-plane Deployments to an external managed or CloudNativePG HA PostgreSQL cluster.",
+      "source_url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "id": "DB_UNSUPPORTED_VERSION",
+      "field": "database.engine_version",
+      "op": "gte",
+      "expected": 13,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "PostgreSQL major version must be 13 or newer.",
+      "remediation": "Upgrade backing PostgreSQL container or managed instance to 15+.",
+      "source_url": "https://www.postgresql.org/docs/current/release.html"
+    },
+    {
+      "id": "K8S_WILDCARD_DNS",
+      "field": "control_plane.wildcard_dns",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "Workspace web ports require wildcard DNS routing alongside Ingress TLS.",
+      "remediation": "Configure external-dns and an Ingress TLS rule covering *.dev.example.",
+      "source_url": "https://kubernetes.io/docs/concepts/services-networking/ingress/#tls"
+    },
+    {
+      "id": "INGRESS_TLS_AND_WILDCARD",
+      "field": "control_plane.tls_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "Ingress controller must enforce TLS for control-plane APIs and forwarded workspace URLs.",
+      "remediation": "Configure cert-manager or terminate TLS at the Kubernetes Ingress resource.",
+      "source_url": "https://kubernetes.io/docs/concepts/services-networking/ingress/#tls"
+    },
+    {
+      "id": "AI_EGRESS_GOVERNANCE",
+      "field": "ai_governance.agent_firewall_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 30,
+      "message": "Workspace pods running coding agents require Kubernetes NetworkPolicy egress controls and AI Gateway mediation.",
+      "remediation": "Apply default-deny egress NetworkPolicies allowing only approved DNS and AI Gateway endpoints.",
+      "source_url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+    },
+    {
+      "id": "PROVISIONER_ISOLATION",
+      "field": "provisioner.isolated_daemons",
+      "op": "gte",
+      "expected": 1,
+      "severity": "warning",
+      "risk_points": 15,
+      "message": "Run at least one dedicated provisioner daemon outside user workspace namespaces.",
+      "remediation": "Deploy external provisionerd Pods with dedicated ServiceAccount RBAC permissions.",
+      "source_url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-20",
+  "sources": {
+    "aws": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html",
+      "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html"
+    ],
+    "gcp": [
+      "https://cloud.google.com/sql/docs/postgres/high-availability",
+      "https://cloud.google.com/sql/docs/postgres/iam-authentication",
+      "https://cloud.google.com/vpc-service-controls/docs/overview"
+    ],
+    "azure": [
+      "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview",
+      "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-azure-ad-authentication",
+      "https://learn.microsoft.com/en-us/azure/aks/limit-egress-traffic"
+    ],
+    "kubernetes": [
+      "https://kubernetes.io/docs/concepts/architecture/",
+      "https://kubernetes.io/docs/concepts/services-networking/ingress/#tls",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+    ]
+  }
+}

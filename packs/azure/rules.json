@@ -1,0 +1,73 @@
+{
+  "target": "azure",
+  "rules_as_of": "2026-12-20",
+  "provider_docs": "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview",
+  "rules": [
+    {
+      "id": "DB_EXTERNAL_REQUIRED",
+      "field": "database.mode",
+      "op": "eq",
+      "expected": "external_managed",
+      "severity": "blocker",
+      "risk_points": 35,
+      "message": "Production workspace deployments require Azure Database for PostgreSQL Flexible Server rather than bundled storage.",
+      "remediation": "Deploy Azure Database for PostgreSQL Flexible Server with zone-redundant HA inside a delegated subnet.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-high-availability"
+    },
+    {
+      "id": "DB_UNSUPPORTED_VERSION",
+      "field": "database.engine_version",
+      "op": "gte",
+      "expected": 13,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "PostgreSQL major version must be 13 or newer.",
+      "remediation": "Select PostgreSQL 15+ in Azure Flexible Server.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-supported-versions"
+    },
+    {
+      "id": "AZURE_ENTRA_DB_AUTH",
+      "field": "database.iam_auth",
+      "op": "eq",
+      "expected": true,
+      "severity": "warning",
+      "risk_points": 15,
+      "message": "Use Microsoft Entra ID managed identities for PostgreSQL authentication instead of shared passwords.",
+      "remediation": "Enable Microsoft Entra authentication on Flexible Server and assign a User-Assigned Managed Identity.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-azure-ad-authentication"
+    },
+    {
+      "id": "INGRESS_TLS_AND_WILDCARD",
+      "field": "control_plane.tls_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "Azure Application Gateway / AKS ingress must terminate HTTPS TLS for remote dev URLs.",
+      "remediation": "Store a wildcard TLS certificate in Azure Key Vault and bind it to Application Gateway.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/application-gateway/key-vault-certs"
+    },
+    {
+      "id": "AI_EGRESS_GOVERNANCE",
+      "field": "ai_governance.agent_firewall_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 30,
+      "message": "Workspace AI agents require Private Link / Azure Firewall egress governance.",
+      "remediation": "Enforce UDR egress routing through Azure Firewall and enable the agent egress firewall.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/limit-egress-traffic"
+    },
+    {
+      "id": "PROVISIONER_ISOLATION",
+      "field": "provisioner.sandboxed",
+      "op": "eq",
+      "expected": true,
+      "severity": "warning",
+      "risk_points": 15,
+      "message": "Run external provisioner pods on dedicated AKS nodes isolated from control-plane state.",
+      "remediation": "Enable provisioner pod sandboxing with separate managed identities.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/use-pod-sandboxing"
+    }
+  ]
+}

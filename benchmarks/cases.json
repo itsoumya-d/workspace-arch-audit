@@ -1,0 +1,74 @@
+[
+  {
+    "name": "aws_bundled_db_multiregion",
+    "expected_rule": "DB_EXTERNAL_REQUIRED",
+    "manifest": {
+      "deployment_name": "aws-bad-db",
+      "target": "aws",
+      "control_plane": { "replicas": 2, "tls_enabled": true, "wildcard_dns": true },
+      "database": { "mode": "bundled", "engine_version": 15, "iam_auth": true },
+      "provisioner": { "isolated_daemons": 2, "sandboxed": true },
+      "ai_governance": { "agent_firewall_enabled": true }
+    }
+  },
+  {
+    "name": "gcp_legacy_postgres_12",
+    "expected_rule": "DB_UNSUPPORTED_VERSION",
+    "manifest": {
+      "deployment_name": "gcp-old-pg",
+      "target": "gcp",
+      "control_plane": { "replicas": 2, "tls_enabled": true, "wildcard_dns": true },
+      "database": { "mode": "external_managed", "engine_version": 12, "iam_auth": true },
+      "provisioner": { "isolated_daemons": 2, "sandboxed": true },
+      "ai_governance": { "agent_firewall_enabled": true }
+    }
+  },
+  {
+    "name": "azure_missing_tls_ingress",
+    "expected_rule": "INGRESS_TLS_AND_WILDCARD",
+    "manifest": {
+      "deployment_name": "azure-no-tls",
+      "target": "azure",
+      "control_plane": { "replicas": 2, "tls_enabled": false, "wildcard_dns": true },
+      "database": { "mode": "external_managed", "engine_version": 15, "iam_auth": true },
+      "provisioner": { "isolated_daemons": 2, "sandboxed": true },
+      "ai_governance": { "agent_firewall_enabled": true }
+    }
+  },
+  {
+    "name": "kubernetes_open_agent_egress",
+    "expected_rule": "AI_EGRESS_GOVERNANCE",
+    "manifest": {
+      "deployment_name": "k8s-open-egress",
+      "target": "kubernetes",
+      "control_plane": { "replicas": 2, "tls_enabled": true, "wildcard_dns": true },
+      "database": { "mode": "external_managed", "engine_version": 16, "iam_auth": true },
+      "provisioner": { "isolated_daemons": 2, "sandboxed": true },
+      "ai_governance": { "agent_firewall_enabled": false }
+    }
+  },
+  {
+    "name": "kubernetes_missing_wildcard_dns",
+    "expected_rule": "K8S_WILDCARD_DNS",
+    "manifest": {
+      "deployment_name": "k8s-no-wildcard",
+      "target": "kubernetes",
+      "control_plane": { "replicas": 2, "tls_enabled": true, "wildcard_dns": false },
+      "database": { "mode": "external_managed", "engine_version": 16, "iam_auth": true },
+      "provisioner": { "isolated_daemons": 2, "sandboxed": true },
+      "ai_governance": { "agent_firewall_enabled": true }
+    }
+  },
+  {
+    "name": "aws_unsandboxed_provisioner",
+    "expected_rule": "PROVISIONER_ISOLATION",
+    "manifest": {
+      "deployment_name": "aws-no-sandbox",
+      "target": "aws",
+      "control_plane": { "replicas": 2, "tls_enabled": true, "wildcard_dns": true },
+      "database": { "mode": "external_managed", "engine_version": 16, "iam_auth": true },
+      "provisioner": { "isolated_daemons": 1, "sandboxed": false },
+      "ai_governance": { "agent_firewall_enabled": true }
+    }
+  }
+]
