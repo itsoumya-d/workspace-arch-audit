@@ -1,0 +1,73 @@
+{
+  "target": "aws",
+  "rules_as_of": "2026-12-20",
+  "provider_docs": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html",
+  "rules": [
+    {
+      "id": "DB_EXTERNAL_REQUIRED",
+      "field": "database.mode",
+      "op": "eq",
+      "expected": "external_managed",
+      "severity": "blocker",
+      "risk_points": 35,
+      "message": "Production workspace control planes require external managed Amazon RDS for PostgreSQL rather than bundled container state.",
+      "remediation": "Provision Amazon RDS for PostgreSQL in multi-AZ private subnets and pass its connection string to control-plane pods.",
+      "source_url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"
+    },
+    {
+      "id": "DB_UNSUPPORTED_VERSION",
+      "field": "database.engine_version",
+      "op": "gte",
+      "expected": 13,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "PostgreSQL major version must be 13 or newer for control-plane schema and advisory locks.",
+      "remediation": "Upgrade Amazon RDS engine_version to PostgreSQL 15+ before rollout.",
+      "source_url": "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-versions.html"
+    },
+    {
+      "id": "AWS_IAM_DB_AUTH",
+      "field": "database.iam_auth",
+      "op": "eq",
+      "expected": true,
+      "severity": "warning",
+      "risk_points": 15,
+      "message": "Enable AWS IAM database authentication instead of static RDS master passwords.",
+      "remediation": "Turn on IAM DB authentication on the RDS instance and attach an IRSA role policy.",
+      "source_url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
+    },
+    {
+      "id": "INGRESS_TLS_AND_WILDCARD",
+      "field": "control_plane.tls_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "ALB/NLB ingress must terminate TLS 1.2+ with wildcard DNS for workspace web preview URLs.",
+      "remediation": "Attach an ACM wildcard certificate (*.workspaces.example) to the HTTPS ingress listener.",
+      "source_url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html"
+    },
+    {
+      "id": "AI_EGRESS_GOVERNANCE",
+      "field": "ai_governance.agent_firewall_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 30,
+      "message": "Autonomous workspace agents need an explicit egress firewall and AI gateway boundary.",
+      "remediation": "Route outbound model traffic through private VPC endpoints and enable the agent egress firewall.",
+      "source_url": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html"
+    },
+    {
+      "id": "PROVISIONER_ISOLATION",
+      "field": "provisioner.sandboxed",
+      "op": "eq",
+      "expected": true,
+      "severity": "warning",
+      "risk_points": 15,
+      "message": "Untrusted Terraform workspace templates should run inside dedicated isolated provisioner daemons.",
+      "remediation": "Enable sandboxed external provisioner daemons with scoped IAM instance profiles.",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    }
+  ]
+}

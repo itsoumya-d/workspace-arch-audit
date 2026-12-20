@@ -1,0 +1,73 @@
+{
+  "target": "gcp",
+  "rules_as_of": "2026-12-20",
+  "provider_docs": "https://cloud.google.com/sql/docs/postgres/iam-authentication",
+  "rules": [
+    {
+      "id": "DB_EXTERNAL_REQUIRED",
+      "field": "database.mode",
+      "op": "eq",
+      "expected": "external_managed",
+      "severity": "blocker",
+      "risk_points": 35,
+      "message": "Production control planes require managed Cloud SQL for PostgreSQL rather than bundled database storage.",
+      "remediation": "Provision Regional High Availability Cloud SQL for PostgreSQL on a private VPC PSA range.",
+      "source_url": "https://cloud.google.com/sql/docs/postgres/high-availability"
+    },
+    {
+      "id": "DB_UNSUPPORTED_VERSION",
+      "field": "database.engine_version",
+      "op": "gte",
+      "expected": 13,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "PostgreSQL major version must be 13 or newer.",
+      "remediation": "Select POSTGRES_15 or newer in Cloud SQL databaseVersion.",
+      "source_url": "https://cloud.google.com/sql/docs/postgres/db-versions"
+    },
+    {
+      "id": "GCP_IAM_DB_AUTH",
+      "field": "database.iam_auth",
+      "op": "eq",
+      "expected": true,
+      "severity": "warning",
+      "risk_points": 15,
+      "message": "Enable Cloud SQL IAM database authentication bound to Workload Identity.",
+      "remediation": "Set cloudsql.iam_authentication=on and map the GKE service account via Workload Identity.",
+      "source_url": "https://cloud.google.com/sql/docs/postgres/iam-authentication"
+    },
+    {
+      "id": "INGRESS_TLS_AND_WILDCARD",
+      "field": "control_plane.tls_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 25,
+      "message": "Workspace web URLs require TLS termination on the Cloud Load Balancer / GKE Gateway.",
+      "remediation": "Provision a Certificate Manager wildcard cert mapped to the HTTPS target proxy.",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/how-to/managed-certs"
+    },
+    {
+      "id": "AI_EGRESS_GOVERNANCE",
+      "field": "ai_governance.agent_firewall_enabled",
+      "op": "eq",
+      "expected": true,
+      "severity": "blocker",
+      "risk_points": 30,
+      "message": "Autonomous agents require VPC Service Controls or an explicit egress firewall boundary.",
+      "remediation": "Place workspace clusters inside a VPC Service Controls perimeter with governed AI gateway egress.",
+      "source_url": "https://cloud.google.com/vpc-service-controls/docs/overview"
+    },
+    {
+      "id": "PROVISIONER_ISOLATION",
+      "field": "provisioner.sandboxed",
+      "op": "eq",
+      "expected": true,
+      "severity": "warning",
+      "risk_points": 15,
+      "message": "External Terraform provisioners should run isolated from control-plane admin credentials.",
+      "remediation": "Run dedicated GKE provisioner node pools with gVisor sandbox or scoped IAM bindings.",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods"
+    }
+  ]
+}
